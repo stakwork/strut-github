@@ -1,6 +1,9 @@
 title: GitHub
 description: Connect your GitHub account. Admins see the box's GitHub orgs.
 icon: git-pull-request
+# What the package store shows for the app: the square on its card.
+screenshots:
+  - file: screenshots/cover.png
 entry: src/App.tsx
 grants:
   workflows: []
