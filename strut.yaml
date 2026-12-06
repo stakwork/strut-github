@@ -1,5 +1,5 @@
 package: stadeum/github
-version: 0.4.0
+version: 0.5.0
 description: GitHub integration for the Stadeum GitHub App. Run agents in your repos and open PRs.
 requires:
   # Each person's own token. Connect GitHub (stadeum's connect seam) writes
@@ -21,7 +21,13 @@ job:
   # its checks, with each failed Actions job's log in a file (pr-status,
   # `logs: true`), and what reviewers said (fetch-pr). Reading Actions logs
   # needs the App's "Actions: read"; without it a check says why it has none.
-  tools: [github/create-pr, github/pr-status, github/fetch-pr]
+  # Anything else on GitHub it reads with github/api (GET only: a
+  # repository's Actions runs, issues, releases), and it starts a
+  # workflow_dispatch workflow with github/dispatch-workflow, which the
+  # person accepts on a card first and which needs "Actions: write". The
+  # token stays in strut: the agent's shell never holds it.
+  tools: [github/create-pr, github/pr-status, github/fetch-pr, github/api, github/dispatch-workflow]
+  approve: [github/dispatch-workflow]
 schedules:
   # Every 5 minutes, strut's job/pr-checks: a job whose pull request's checks
   # all finished with one failed gets one turn to fix it, as the person whose

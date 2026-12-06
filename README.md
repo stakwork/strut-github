@@ -16,7 +16,7 @@ person's token reaches on GitHub is this package's to say, through strut's
 
 | Part | What |
 | --- | --- |
-| `strut.yaml` | `requires.optional: [GITHUB_TOKEN]`; `provides.secrets: [GITHUB_TOKEN]` (its steps manage each person's own value); `provides.git` for `github.com` with that secret (strut's own entry says the same), naming its forge steps for strut to pick by host: `repositories: repositories` (strut's `git/repositories`) and `pull_request: github/create-pr` (strut's `git/pull-request`); `job.tools: [github/create-pr, github/pr-status, github/fetch-pr]` (strut's steps); `schedules:` runs `pr-checks` every 5 minutes |
+| `strut.yaml` | `requires.optional: [GITHUB_TOKEN]`; `provides.secrets: [GITHUB_TOKEN]` (its steps manage each person's own value); `provides.git` for `github.com` with that secret (strut's own entry says the same), naming its forge steps for strut to pick by host: `repositories: repositories` (strut's `git/repositories`) and `pull_request: github/create-pr` (strut's `git/pull-request`); `job.tools: [github/create-pr, github/pr-status, github/fetch-pr, github/api, github/dispatch-workflow]` (strut's steps), `job.approve: [github/dispatch-workflow]`; `schedules:` runs `pr-checks` every 5 minutes |
 | `workflows/pr-checks.yaml` | One step, strut's `job/pr-checks`: a job whose pull request's checks all finished with one failed gets one turn to fix them ("When the checks fail later", below) |
 | `apps/github/` | **GitHub**, every person's app (below) |
 | `steps/me.ts` | Whom the person is connected as: their own token alone, asked of GitHub's `GET /user`. Says whether the token came from the App or was pasted, and whether GitHub still takes it. Everyone's |
@@ -180,6 +180,18 @@ takes `logs`, and a token that may read Actions: the App's
 the check says why it has no log, and its pass or fail still reads.
 Pushing the branch first is strut's `git/push`, which stadeum/code grants
 (its guards are stakwork/strut#802).
+
+### The rest of GitHub
+
+Anything else on GitHub the job agent reads with strut's `github/api`: a
+GET of any REST API path with the person's token, such as a repository's
+Actions runs on main, its issues or its releases. It starts a
+`workflow_dispatch` workflow (a release, a promote) with
+`github/dispatch-workflow`, which is in `job.approve`: the call is a card,
+and the workflow starts as the person once they accept it. Starting one
+needs the App's **Actions: write**. The token stays in strut for both: the
+agent's shell has no token and no `gh`, so a script that needs them is
+read and its steps done with these tools.
 
 ### When the checks fail later
 
