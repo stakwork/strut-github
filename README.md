@@ -16,7 +16,7 @@ person's token reaches on GitHub is this package's to say, through strut's
 
 | Part | What |
 | --- | --- |
-| `strut.yaml` | `requires.optional: [GITHUB_TOKEN]`; `provides.secrets: [GITHUB_TOKEN]` (its steps manage each person's own value); `provides.git` for `github.com` with that secret (strut's own entry says the same), naming its forge steps for strut to pick by host: `repositories: repositories` (strut's `git/repositories`) and `pull_request: github/create-pr` (strut's `git/pull-request`); `job.tools: [github/create-pr, github/pr-status, github/fetch-pr, github/api, github/dispatch-workflow]` (strut's steps), `job.approve: [github/dispatch-workflow]`; `schedules:` runs `pr-checks` every 5 minutes |
+| `strut.yaml` | `requires.optional: [GITHUB_TOKEN]`; `provides.secrets: [GITHUB_TOKEN]` (its steps manage each person's own value); `provides.git` for `github.com` with that secret (strut's own entry says the same), naming its forge steps for strut to pick by host: `repositories: repositories` (strut's `git/repositories`) and `pull_request: github/create-pr` (strut's `git/pull-request`); `job.tools: [github/create-pr, github/pr-status, github/fetch-pr, api, github/dispatch-workflow]` (strut's steps, and its own `api`), `job.approve: [github/dispatch-workflow]`; `schedules:` runs `pr-checks` every 5 minutes |
 | `workflows/pr-checks.yaml` | One step, strut's `job/pr-checks`: a job whose pull request's checks all finished with one failed gets one turn to fix them ("When the checks fail later", below) |
 | `apps/github/` | **GitHub**, every person's app (below) |
 | `steps/me.ts` | Whom the person is connected as: their own token alone, asked of GitHub's `GET /user`. Says whether the token came from the App or was pasted, and whether GitHub still takes it. Everyone's |
@@ -25,6 +25,7 @@ person's token reaches on GitHub is this package's to say, through strut's
 | `steps/installations.ts` | The box's GitHub orgs: the App's installations the admin's own token sees. An admin's call from the GitHub app alone |
 | `steps/granted.ts` | What one org grants the App, as the admin's token sees it: each repository by name, private and archived ones marked. Read only. An admin's call from the GitHub app alone |
 | `steps/repositories.ts` | Every github.com repository the run's person reaches with their own token, in strut's `git/repositories` contract: through the App, each installation's, `picked` when the org picked it; with a pasted token, GitHub's `/user/repos`. Archived ones are left out. Anyone's, as themselves |
+| `steps/api.ts` | Any GET of GitHub's REST API as the run's person, with their own token: what the job agent reads beyond its pull requests (Actions runs, issues, releases). The host is held to api.github.com; a long answer goes to a file in the run. Anyone's, as themselves |
 | `steps/_github.ts` | What the steps share |
 
 ### The GitHub app
@@ -183,9 +184,12 @@ Pushing the branch first is strut's `git/push`, which stadeum/code grants
 
 ### The rest of GitHub
 
-Anything else on GitHub the job agent reads with strut's `github/api`: a
-GET of any REST API path with the person's token, such as a repository's
-Actions runs on main, its issues or its releases. It starts a
+Anything else on GitHub the job agent reads with this package's own
+`api` step (`stadeum/github/api`): a GET of any REST API path with the
+person's own token, never a deployment's, such as a repository's Actions
+runs on main, its issues or its releases. An answer over 20,000
+characters is written to a file in the run and handed back as its path.
+It starts a
 `workflow_dispatch` workflow (a release, a promote) with
 `github/dispatch-workflow`, which is in `job.approve`: the call is a card,
 and the workflow starts as the person once they accept it. Starting one

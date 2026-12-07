@@ -21,12 +21,13 @@ job:
   # its checks, with each failed Actions job's log in a file (pr-status,
   # `logs: true`), and what reviewers said (fetch-pr). Reading Actions logs
   # needs the App's "Actions: read"; without it a check says why it has none.
-  # Anything else on GitHub it reads with github/api (GET only: a
-  # repository's Actions runs, issues, releases), and it starts a
-  # workflow_dispatch workflow with github/dispatch-workflow, which the
-  # person accepts on a card first and which needs "Actions: write". The
-  # token stays in strut: the agent's shell never holds it.
-  tools: [github/create-pr, github/pr-status, github/fetch-pr, github/api, github/dispatch-workflow]
+  # Anything else on GitHub it reads with this package's own `api` (GET
+  # only, the person's own token: a repository's Actions runs, issues,
+  # releases), and it starts a workflow_dispatch workflow with strut's
+  # github/dispatch-workflow, which the person accepts on a card first and
+  # which needs "Actions: write". The token stays in strut: the agent's
+  # shell never holds it.
+  tools: [github/create-pr, github/pr-status, github/fetch-pr, api, github/dispatch-workflow]
   approve: [github/dispatch-workflow]
 schedules:
   # Every 5 minutes, strut's job/pr-checks: a job whose pull request's checks

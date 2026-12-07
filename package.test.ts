@@ -116,6 +116,11 @@ function standInGitHub(calls: Call[]) {
       if (!token.startsWith("ghu_")) return json(403, { message: "You must authenticate with an access token authorized to a GitHub App in order to list installations" });
       return json(200, { total_count: INSTALLATIONS.length, installations: INSTALLATIONS });
     }
+    if (url.pathname === "/repos/acme/App/actions/runs") {
+      const runs = [{ id: 7, name: "publish image", head_branch: url.searchParams.get("branch") ?? "main", status: "completed", conclusion: "success" }];
+      return { ...json(200, { total_count: 2, workflow_runs: runs }), headers: { forEach: (cb: (v: string, k: string) => void) => (cb("application/json", "content-type"), cb('<https://api.github.com/repositories/1/actions/runs?page=2>; rel="next"', "link")) } };
+    }
+    if (url.pathname === "/repos/acme/App/issues") return json(200, Array.from({ length: 300 }, (_, i) => ({ number: i + 1, title: `Issue ${i + 1}`, html_url: `https://github.com/acme/App/issues/${i + 1}` })));
     if (url.pathname === "/user/repos") {
       const page = Number(url.searchParams.get("page") ?? 1);
       return json(200, page === 1 ? OWN_REPOS : []);
@@ -335,7 +340,7 @@ describe("stadeum/github on strut", { timeout: 300_000 }, () => {
     const job = await strut.workspace.getWorkflow("job");
     assert.ok(job.params.tools.includes("github/create-pr"), `the job agent is granted strut's github/create-pr: ${job.params.tools}`);
     assert.ok(!(job.params.approve ?? []).includes("github/create-pr"), "and it does not ask first: the pull request is the review");
-    for (const read of ["github/pr-status", "github/fetch-pr", "github/api"]) {
+    for (const read of ["github/pr-status", "github/fetch-pr", "stadeum/github/api"]) {
       assert.ok(job.params.tools.includes(read), `the job agent reads GitHub with strut's ${read}: ${job.params.tools}`);
       assert.ok(!(job.params.approve ?? []).includes(read), `${read} only reads: no ask`);
     }
@@ -572,6 +577,42 @@ describe("stadeum/github on strut", { timeout: 300_000 }, () => {
     assert.equal(outOf(none).hosts[0].host, "github.com");
     assert.ok(outOf(none).hosts[0].problem, "github.com says why it reached nothing");
     assert.deepEqual(since(m), [], "GitHub not asked");
+  });
+
+  it("reads GitHub's API for the job agent as the person, with their own token, GET only, on api.github.com alone", async () => {
+    await seam("root", T.root);
+    const n = calls.length;
+    const run = await once("api-runs", "stadeum/github/api", { path: "/repos/acme/App/actions/runs", query: { branch: "main", per_page: 1 } }, "root");
+    assert.equal(run.status, "success", JSON.stringify(run.error ?? run));
+    const out = outOf(run);
+    assert.equal(out.status, 200);
+    assert.equal(out.body.workflow_runs[0].conclusion, "success");
+    assert.equal(out.next, "/repositories/1/actions/runs?page=2", "the next page, as a path to pass back");
+    assert.deepEqual(since(n).map((c) => [c.method, c.url, c.auth]), [["GET", "https://api.github.com/repos/acme/App/actions/runs?branch=main&per_page=1", `Bearer ${T.root}`]], "the person's own token, never the deployment's");
+
+    // A long answer goes to a file in the run, read with jq or rg.
+    const longRun = await once("api-issues", "stadeum/github/api", { path: "https://api.github.com/repos/acme/App/issues" }, "root");
+    assert.equal(longRun.status, "success", JSON.stringify(longRun.error ?? longRun));
+    const long = outOf(longRun);
+    assert.equal(long.body, undefined);
+    assert.equal(JSON.parse(await readFile(long.path, "utf8")).length, 300);
+    assert.ok(long.bytes > 20_000);
+
+    // Another host is refused before anything is sent; a person with no token of their own is told to connect.
+    const m = calls.length;
+    for (const path of ["https://evil.example/repos/acme/App", "http://api.github.com/repos/acme/App"]) {
+      const bad = await once("api-host", "stadeum/github/api", { path }, "root");
+      assert.equal(bad.status, "error");
+      assert.match(JSON.stringify(bad.error), /is not on https:\/\/api\.github\.com/);
+    }
+    assert.equal(calls.length, m, "nothing sent");
+    const none = await once("api-none", "stadeum/github/api", { path: "/repos/acme/App" }, "nobody-here");
+    assert.match(JSON.stringify(none.error), /connect GitHub first/);
+    assert.equal(calls.length, m, "the deployment's token is not used instead");
+
+    // GitHub's refusal, in its words.
+    const missing = await once("api-404", "stadeum/github/api", { path: "/repos/acme/nope" }, "root");
+    assert.match(JSON.stringify(missing.error), /GitHub answered 404 to GET \/repos\/acme\/nope: Not Found/);
   });
 
   it("sends a token to GitHub's API alone, and never the deployment's", () => {
