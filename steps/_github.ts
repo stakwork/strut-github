@@ -62,8 +62,12 @@ export interface Ctx {
   /** Set when a host (a host key) made the call, not a page. */
   host?: unknown;
   registry?: Record<string, StepDef | undefined>;
+  /** The run this call is in: where a long answer is written as a file. */
+  runId?: string;
   services?: {
     http?: Http;
+    /** The run's files: `write` answers the file's absolute path. */
+    artifacts?: { write(runId: string, rel: string, text: string): Promise<string> };
     /** `own`: the run's person's own values of what the package provides,
      *  present wherever the run has a person. */
     secrets?: { own?: Scope };
@@ -156,7 +160,7 @@ export function scrub(text: string, ...secrets: Array<string | undefined>): stri
   return out.replace(TOKEN_LIKE, "[a token]").replace(/\s+/g, " ").trim().slice(0, 300);
 }
 
-const said = (res: HttpResponse, token?: string): string => {
+export const said = (res: HttpResponse, token?: string): string => {
   const m = res.body && typeof res.body === "object" ? (res.body as { message?: unknown }).message : undefined;
   return typeof m === "string" && m ? scrub(m, token) : `HTTP ${res.status}`;
 };
