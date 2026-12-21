@@ -318,8 +318,8 @@ function Orgs({ install, busy }: { install?: string; busy: boolean }) {
       </div>
       {orgs.isLoading && <p className="text-sm text-muted-foreground">Asking GitHub…</p>}
       {orgs.error && (
-        <Alert variant="destructive">
-          <AlertDescription className="break-words">{message(orgs.error)}</AlertDescription>
+        <Alert className="border-warning/40 bg-warning/10 text-warning">
+          <AlertDescription className="break-words text-warning">{message(orgs.error)}</AlertDescription>
         </Alert>
       )}
       {list && !list.length && (
