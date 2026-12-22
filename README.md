@@ -126,14 +126,18 @@ and a Connect GitHub there would lead to a page imitating GitHub's
 sign-in. A link followed in the address bar cannot do it: unframed, strut
 ignores `embed_page` and hands its own address.
 
-So Connect is offered only when the page is on the box this strut is
-served for. A box serves strut at `strut.<box>` and Stadeum, with its seam,
-at `<box>` (stadeum's compose, and the seam's own `return` rule names the
-same pair). The app reads strut's own address from where its document was
-loaded (`document.baseURI`: the app is a `srcdoc` inside strut's page),
-which the browser sets and no link can. A page on another origin, strut's
-own UI, a strut not served at `strut.<box>`, or no page at all (a native
-app's web view) gets no Connect; the app says so and offers Paste.
+So Connect is offered only for the box this strut is served for. A box
+serves strut at `strut.<box>` and Stadeum, with its seam, at `<box>`
+(stadeum's compose, and the seam's own `return` rule accepts both origins).
+The app reads strut's own address from where its document was loaded
+(`document.baseURI`: the app is a `srcdoc` inside strut's page), which the
+browser sets and no link can. When framed on `<box>`, Connect uses that
+origin (supporting custom ports in dev) and returns there; when opened in
+strut's own UI on `strut.<box>` or without a host page (such as Jamie's
+side panel, a version preview `@vN`, or a solo tab on `strut.<box>`), it
+derives `https://<box>` from `document.baseURI` on default ports. A page on
+any other origin, a strut not served at `strut.<box>`, or a custom port
+with no Stadeum page gets no Connect; the app says so and offers Paste.
 `apps/github/src/links.ts` holds the rule, and the test reads it with each
 of those pages. The real fix is strut's (see "What strut should change").
 
