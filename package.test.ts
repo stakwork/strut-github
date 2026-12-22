@@ -167,21 +167,29 @@ describe("the package's own rules", () => {
     assert.equal(scrub("weird value 12345", "12345"), "weird value [a token]");
   });
 
-  it("sends a person to the box's connect seam only when the host's page is on the box this strut is served for", () => {
+  it("sends a person to the box's connect seam only for the box this strut is served for", () => {
     const strut = "https://strut.acme.stakwork.ai/?ticket=x&app=stadeum%2Fgithub%2Fgithub&solo=1";
     const page = "https://acme.stakwork.ai/apps/stadeum%2Fgithub%2Fgithub";
     assert.equal(seamLink(page, strut), `https://acme.stakwork.ai/api/connect/github?return=${encodeURIComponent(page)}`);
     assert.equal(seamLink(page, strut, { install: true }), `https://acme.stakwork.ai/api/connect/github?return=${encodeURIComponent(page)}&install=1`);
+    // Opened in strut's own UI on strut.<box>: box origin derived from document.baseURI, returning to strut.<box>.
+    const strutUi = "https://strut.acme.stakwork.ai/?app=stadeum%2Fgithub%2Fgithub";
+    assert.equal(seamLink(strutUi, strut), `https://acme.stakwork.ai/api/connect/github?return=${encodeURIComponent(strutUi)}`);
+    // Opened without a host page (Jamie's side panel, version preview @vN, or solo tab): derives box origin from document.baseURI.
+    assert.equal(seamLink(undefined, strut), `https://acme.stakwork.ai/api/connect/github?return=${encodeURIComponent(page)}`);
+    assert.equal(seamLink(undefined, strut, { install: true }), `https://acme.stakwork.ai/api/connect/github?return=${encodeURIComponent(page)}&install=1`);
     // On a developer's machine the two may be on different ports of the box's host.
     assert.equal(seamLink("http://box.localhost:4100/apps/x", "http://strut.box.localhost:3100/"), `http://box.localhost:4100/api/connect/github?return=${encodeURIComponent("http://box.localhost:4100/apps/x")}`);
+    // With a custom port and no Stadeum page, we cannot guess Stadeum's port.
+    assert.equal(seamLink(undefined, "http://strut.box.localhost:3100/"), undefined);
+    assert.equal(seamLink("http://strut.box.localhost:3100/?app=x", "http://strut.box.localhost:3100/"), undefined);
     // Strut takes the host's page from its embed URL (embed_page, embed_origin) and
     // checks it against nothing it trusts, so a page that frames strut can name any
-    // origin: never one but the box's.
+    // origin: never one but the box's (or strut's own origin on default ports).
     for (const named of [
       "https://phish.example/apps/github", // another site
       "https://evil.stakwork.ai/apps/github", // a sibling of the box on the same site
       "https://stakwork.ai/apps/github", // the box's parent
-      "https://strut.acme.stakwork.ai/?app=stadeum%2Fgithub%2Fgithub", // strut's own UI: no seam there
       "http://acme.stakwork.ai/apps/github", // the box's host, another scheme
       "https://acme.stakwork.ai.phish.example/apps/github",
       "javascript:alert(1)",
@@ -193,8 +201,9 @@ describe("the package's own rules", () => {
     assert.equal(seamLink("https://com/apps/x", "https://strut.com/"), undefined);
     assert.equal(seamLink(page, "about:srcdoc"), undefined);
     assert.equal(seamLink(page, undefined), undefined);
-    // A native app's web view hands no page.
-    assert.equal(seamLink(undefined, strut), undefined);
+    assert.equal(seamLink(undefined, "http://localhost:3000/"), undefined);
+    assert.equal(seamLink(undefined, "https://strut.invalid/"), undefined);
+    assert.equal(seamLink(undefined, undefined), undefined);
   });
 });
 
