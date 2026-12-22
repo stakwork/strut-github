@@ -132,7 +132,7 @@ export default function App() {
     <div className="mx-auto flex max-w-4xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex items-center gap-2">
         <GitPullRequest className="size-5 text-brand" />
-        <h1 className="text-lg font-semibold">GitHub</h1>
+        <h1 className="text-lg font-semibold">Connect with GitHub</h1>
         <span className="text-sm text-muted-foreground">your account on this box</span>
       </header>
 

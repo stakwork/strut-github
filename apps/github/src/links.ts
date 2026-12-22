@@ -1,5 +1,5 @@
 /**
- * Where the GitHub app sends a person: the box's connect seam. A plain
+ * Where Connect with GitHub sends a person: the box's connect seam. A plain
  * function, so the package's test reads it as the page does.
  */
 

@@ -25,7 +25,7 @@ export default defineStep({
   async run(_cfg, ctx) {
     const c = asCtx(ctx);
     const token = await tokenOf(c);
-    if (!token) throw new Error("connect GitHub first, in the GitHub app: the repositories listed are the ones your own account reaches");
+    if (!token) throw new Error("connect GitHub first, in Connect with GitHub: the repositories listed are the ones your own account reaches");
     return { repositories: await reachable(c, token) };
   },
 });

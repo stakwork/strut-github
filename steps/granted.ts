@@ -6,7 +6,7 @@ export default defineStep({
   description:
     "The repositories one of the box's GitHub orgs grants the App, as the admin's own token sees them (GitHub's GET /user/installations/{id}/repositories), by name, " +
     "each with its https `url`, whether it is `private`, and `archived` when it is. A read-only list of what the GitHub connection reaches: " +
-    "it changes nothing, and says nothing of which repositories the box works on. An admin's call from the GitHub app alone.",
+    "it changes nothing, and says nothing of which repositories the box works on. An admin's call from Connect with GitHub alone.",
   effect: "read",
   input: z.object({ installation: z.number().int().positive().describe("The installation's id, from stadeum/github/installations") }),
   output: z.object({

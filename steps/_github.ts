@@ -78,7 +78,7 @@ export const asCtx = (ctx: unknown): Ctx => ctx as Ctx;
 
 // ── who may call ──────────────────────────────────────────────────────────
 
-/** A call from this package's own GitHub app, its published version (not a
+/** A call from this package's own Connect with GitHub app, its published version (not a
  *  builder's preview), and a page's, not a host's. Strut's app door names
  *  the app from the identity it signed for the page, and no other app may
  *  take a name under an installed package's prefix. */
@@ -87,25 +87,25 @@ export function fromOwnApp(ctx: Ctx): boolean {
   return app?.name === APP && !app.version?.startsWith("preview-") && !ctx.host;
 }
 
-/** An admin's call from the GitHub app: what the admin's parts need, held
+/** An admin's call from Connect with GitHub: what the admin's parts need, held
  *  as stadeum/code holds its own changes. Any app may list these steps
  *  among its grants, so an admin's call from another app sees nothing. */
 export const mayAdmin = (ctx: Ctx): boolean => fromOwnApp(ctx) && ctx.app?.admin === true;
 
-/** A person's own token changes only by their own click in the GitHub app. */
+/** A person's own token changes only by their own click in Connect with GitHub. */
 export function requireOwnApp(ctx: Ctx, doing: string): void {
   if (fromOwnApp(ctx)) return;
   const from = ctx.app ? (ctx.app.name === APP ? "a preview of it" : ctx.app.name) : ctx.host ? "a host" : undefined;
-  throw new Error(`${doing} is a person's own click in the GitHub app (${APP})${from ? `, not from ${from}` : ""}`);
+  throw new Error(`${doing} is a person's own click in Connect with GitHub (${APP})${from ? `, not from ${from}` : ""}`);
 }
 
 export function requireAdmin(ctx: Ctx): void {
   if (mayAdmin(ctx)) return;
   if (ctx.app?.admin === true || ctx.host) {
     const from = ctx.app?.name === APP ? "a preview of it" : (ctx.app?.name ?? "a host");
-    throw new Error(`the box's GitHub orgs are seen in the GitHub app (${APP}), not from ${from}`);
+    throw new Error(`the box's GitHub orgs are seen in Connect with GitHub (${APP}), not from ${from}`);
   }
-  throw new Error("only an admin sees the box's GitHub orgs, in the GitHub app");
+  throw new Error("only an admin sees the box's GitHub orgs, in Connect with GitHub");
 }
 
 // ── the person's own token ────────────────────────────────────────────────
@@ -113,7 +113,7 @@ export function requireAdmin(ctx: Ctx): void {
 /** The run's person's own secrets, or why there are none: a call that is nobody's. */
 export function own(ctx: Ctx): Scope {
   const scope = ctx.services?.secrets?.own;
-  if (!scope) throw new Error("this call is nobody's: a GitHub account is a person's own, connected by them in the GitHub app, signed in");
+  if (!scope) throw new Error("this call is nobody's: a GitHub account is a person's own, connected by them in Connect with GitHub, signed in");
   return scope;
 }
 
@@ -322,7 +322,7 @@ function reached(r: Record<string, unknown>, picked: boolean): Reached | undefin
   };
 }
 
-/** One repository an org grants the App, as the GitHub app lists it. */
+/** One repository an org grants the App, as Connect with GitHub lists it. */
 export interface Granted {
   /** Its https address. */
   url: string;

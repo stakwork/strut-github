@@ -7,7 +7,7 @@ export default defineStep({
     "Whom the person is connected to GitHub as: their own GITHUB_TOKEN alone (never a deployment's), asked of GitHub's GET /user. " +
     "`connected` false when they have none. Otherwise their `login` and `name`, `kind` (`app`: the box's GitHub App gave it through the connect seam, " +
     "and Disconnect revokes it; `pasted`: a token they made, which Disconnect only removes), or `refused` when GitHub no longer takes it. " +
-    "On the GitHub app's call, `admin` says whether this call may see the box's GitHub orgs. The token is never in the answer.",
+    "On Connect with GitHub's call, `admin` says whether this call may see the box's GitHub orgs. The token is never in the answer.",
   effect: "read",
   input: z.object({}),
   output: z.object({
@@ -16,7 +16,7 @@ export default defineStep({
     login: z.string().optional(),
     name: z.string().optional(),
     refused: z.boolean().optional().describe("GitHub no longer takes the token: it was revoked or it expired"),
-    admin: z.boolean().optional().describe("On a page's call: an admin's, from the GitHub app"),
+    admin: z.boolean().optional().describe("On a page's call: an admin's, from Connect with GitHub"),
   }),
   async run(_cfg, ctx) {
     const c = asCtx(ctx);
