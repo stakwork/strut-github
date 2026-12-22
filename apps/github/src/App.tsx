@@ -25,8 +25,10 @@ const PASTE = "stadeum/github/paste";
 const DISCONNECT = "stadeum/github/disconnect";
 const INSTALLATIONS = "stadeum/github/installations";
 const GRANTED = "stadeum/github/granted";
-/** Where a person makes a fine-grained token on GitHub. */
+/** Where a person makes a fine-grained personal access token on GitHub. */
 const NEW_TOKEN = "https://github.com/settings/personal-access-tokens/new";
+/** Where a person makes a classic personal access token on GitHub. */
+const NEW_CLASSIC_TOKEN = "https://github.com/settings/tokens/new";
 
 interface Me {
   connected: boolean;
@@ -184,6 +186,21 @@ export default function App() {
                   Paste a token
                 </Button>
               </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="flex flex-col gap-1 rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">Connect GitHub</span>
+                  <p>
+                    Signs in through this server's GitHub App. Admins can see and manage which GitHub orgs have the App installed, and disconnecting revokes the token on GitHub.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-1 rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">Paste a token</span>
+                  <p>
+                    Uses a personal access token you create on GitHub yourself. Access depends on the permissions you grant that token, it cannot load the GitHub orgs installation list, and
+                    disconnecting only removes it from this server.
+                  </p>
+                </div>
+              </div>
               {!connect && (
                 <p className="text-xs text-muted-foreground">
                   Connect GitHub is on the box's own page for this app, in Stadeum: this page has no way to reach it. A token you paste works anywhere.
@@ -192,7 +209,8 @@ export default function App() {
               {pasting && (
                 <PasteForm
                   busy={busy}
-                  onOpenGitHub={() => void host.openLink(NEW_TOKEN)}
+                  onOpenFineGrained={() => void host.openLink(NEW_TOKEN)}
+                  onOpenClassic={() => void host.openLink(NEW_CLASSIC_TOKEN)}
                   onPaste={(token) =>
                     act(async () => {
                       const out = await client.run<{ login: string }>(PASTE, { token });
@@ -258,7 +276,17 @@ export default function App() {
   );
 }
 
-function PasteForm({ busy, onPaste, onOpenGitHub }: { busy: boolean; onPaste: (token: string) => Promise<void>; onOpenGitHub: () => void }) {
+function PasteForm({
+  busy,
+  onPaste,
+  onOpenFineGrained,
+  onOpenClassic,
+}: {
+  busy: boolean;
+  onPaste: (token: string) => Promise<void>;
+  onOpenFineGrained: () => void;
+  onOpenClassic: () => void;
+}) {
   const [token, setToken] = useState("");
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -267,15 +295,32 @@ function PasteForm({ busy, onPaste, onOpenGitHub }: { busy: boolean; onPaste: (t
     setToken("");
   };
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2 rounded-md border p-3">
-      <p className="text-sm text-muted-foreground">
-        A fine-grained personal access token you made on GitHub (it starts <span className="font-mono">github_pat_</span>), for the repositories the box works on. It is kept as your own
-        secret on this box and never shown again.{" "}
-        <Button type="button" variant="link" className="h-auto p-0" onClick={onOpenGitHub}>
-          Make one on GitHub
-          <ExternalLink className="size-3" />
-        </Button>
-      </p>
+    <form onSubmit={submit} className="flex flex-col gap-3 rounded-md border p-3">
+      <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+        <p>You can paste either type of GitHub personal access token:</p>
+        <ul className="list-disc space-y-1 pl-5 text-xs">
+          <li>
+            <span className="font-medium text-foreground">Fine-grained</span> (<span className="font-mono">github_pat_…</span>) — scoped to specific repositories and permissions you choose
+            (recommended).{" "}
+            <Button type="button" variant="link" className="h-auto p-0 text-xs" onClick={onOpenFineGrained}>
+              Create fine-grained token
+              <ExternalLink className="size-3" />
+            </Button>
+          </li>
+          <li>
+            <span className="font-medium text-foreground">Classic</span> (<span className="font-mono">ghp_…</span>) — uses broad account-level scopes such as{" "}
+            <span className="font-mono">repo</span>.{" "}
+            <Button type="button" variant="link" className="h-auto p-0 text-xs" onClick={onOpenClassic}>
+              Create classic token
+              <ExternalLink className="size-3" />
+            </Button>
+          </li>
+        </ul>
+        <p className="text-xs">
+          <span className="font-medium text-foreground">Read-only tokens cannot push or commit code.</span> To push branches or open pull requests, grant write access to repository contents and
+          pull requests (or the <span className="font-mono">repo</span> scope on a classic token). Your token is kept as your own secret on this box and never shown again.
+        </p>
+      </div>
       <div className="flex gap-2">
         <Input
           type="password"
@@ -283,7 +328,7 @@ function PasteForm({ busy, onPaste, onOpenGitHub }: { busy: boolean; onPaste: (t
           spellCheck={false}
           value={token}
           onChange={(e) => setToken(e.target.value)}
-          placeholder="github_pat_…"
+          placeholder="github_pat_… or ghp_…"
           aria-label="Your GitHub token"
           disabled={busy}
         />
