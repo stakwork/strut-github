@@ -18,17 +18,17 @@ person's token reaches on GitHub is this package's to say, through strut's
 | --- | --- |
 | `strut.yaml` | `requires.optional: [GITHUB_TOKEN]`; `provides.secrets: [GITHUB_TOKEN]` (its steps manage each person's own value); `provides.git` for `github.com` with that secret (strut's own entry says the same), naming its forge steps for strut to pick by host: `repositories: repositories` (strut's `git/repositories`) and `pull_request: github/create-pr` (strut's `git/pull-request`); `job.tools: [github/create-pr, github/pr-status, github/fetch-pr, api, github/dispatch-workflow]` (strut's steps, and its own `api`), `job.approve: [github/dispatch-workflow]`; `schedules:` runs `pr-checks` every 5 minutes |
 | `workflows/pr-checks.yaml` | One step, strut's `job/pr-checks`: a job whose pull request's checks all finished with one failed gets one turn to fix them ("When the checks fail later", below) |
-| `apps/github/` | **GitHub**, every person's app (below) |
+| `apps/github/` | **Connect with GitHub**, every person's app (below) |
 | `steps/me.ts` | Whom the person is connected as: their own token alone, asked of GitHub's `GET /user`. Says whether the token came from the App or was pasted, and whether GitHub still takes it. Everyone's |
-| `steps/paste.ts` | Keeps a personal access token the person made, as their own secret, once GitHub says whom it is. From the GitHub app alone, by the person themselves |
-| `steps/disconnect.ts` | Removes the person's token from the box; revokes it at GitHub first when the App gave it. From the GitHub app alone, by the person themselves |
-| `steps/installations.ts` | The box's GitHub orgs: the App's installations the admin's own token sees. An admin's call from the GitHub app alone |
-| `steps/granted.ts` | What one org grants the App, as the admin's token sees it: each repository by name, private and archived ones marked. Read only. An admin's call from the GitHub app alone |
+| `steps/paste.ts` | Keeps a personal access token the person made, as their own secret, once GitHub says whom it is. From Connect with GitHub alone, by the person themselves |
+| `steps/disconnect.ts` | Removes the person's token from the box; revokes it at GitHub first when the App gave it. From Connect with GitHub alone, by the person themselves |
+| `steps/installations.ts` | The box's GitHub orgs: the App's installations the admin's own token sees. An admin's call from Connect with GitHub alone |
+| `steps/granted.ts` | What one org grants the App, as the admin's token sees it: each repository by name, private and archived ones marked. Read only. An admin's call from Connect with GitHub alone |
 | `steps/repositories.ts` | Every github.com repository the run's person reaches with their own token, in strut's `git/repositories` contract: through the App, each installation's, `picked` when the org picked it; with a pasted token, GitHub's `/user/repos`. Archived ones are left out. Anyone's, as themselves |
 | `steps/api.ts` | Any GET of GitHub's REST API as the run's person, with their own token: what the job agent reads beyond its pull requests (Actions runs, issues, releases). The host is held to api.github.com; a long answer goes to a file in the run. Anyone's, as themselves |
 | `steps/_github.ts` | What the steps share |
 
-### The GitHub app
+### Connect with GitHub
 
 For every person:
 
@@ -253,7 +253,7 @@ curl -X POST $STRUT/packages/install -H "authorization: Bearer $KEY" -H "x-strut
 
 `package.test.ts` installs this directory into a strut started in the
 test's own process from a checkout of stakwork/strut (`STRUT_DIR`), on a
-LadybugDB file, and drives it as the GitHub app's page does: a member's
+LadybugDB file, and drives it as Connect with GitHub's page does: a member's
 call, an admin's, and an admin's call from another package's app. GitHub's
 API is stood in for through strut's own `http` (`createStrut({ services: {
 http } })`): it answers `api.github.com` for made-up tokens, records every

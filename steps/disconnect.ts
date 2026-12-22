@@ -4,7 +4,7 @@ import { SECRET, asCtx, kindOf, own, requireOwnApp, revoke, tokensPage } from ".
 export default defineStep({
   type: "stadeum/github/disconnect",
   description:
-    "Remove the person's own GITHUB_TOKEN from the box, from the GitHub app, by the person themselves. " +
+    "Remove the person's own GITHUB_TOKEN from the box, from Connect with GitHub, by the person themselves. " +
     "A token the box's GitHub App gave (`kind: app`, ghu_) is revoked at GitHub first (POST /credentials/revoke; GitHub emails them), " +
     "and removed whether or not GitHub answered, with `why` when it did not. A token they pasted (`kind: pasted`) may be in use elsewhere: " +
     "it is only removed, and `manage` is GitHub's page where they delete it. The token is never in the answer.",

@@ -5,7 +5,7 @@ export default defineStep({
   type: "stadeum/github/paste",
   description:
     "Keep a GitHub personal access token the person made and pasted (a box with no GitHub App, or a person who prefers one) as their own GITHUB_TOKEN. " +
-    "Only from the GitHub app, by the person themselves, and only when they have no token yet. GitHub is asked whom it is first, so a token it refuses is not kept. " +
+    "Only from Connect with GitHub, by the person themselves, and only when they have no token yet. GitHub is asked whom it is first, so a token it refuses is not kept. " +
     "An app's token (ghu_, gho_…) is refused: the box's own App connects through the connect seam. The token is never shown again: the answer is the login alone.",
   effect: "write",
   input: z.object({ token: z.string().describe("A fine-grained personal access token (github_pat_…), or a classic one (ghp_…)") }),

@@ -5,7 +5,7 @@ export default defineStep({
   type: "stadeum/github/installations",
   description:
     "The box's GitHub orgs: the GitHub App's installations the admin's own token sees (GitHub's GET /user/installations, which answers only a token the App gave). " +
-    "An admin's call from the GitHub app alone. Each: its `id`, the `account` (org or person) and its `type`, whether it grants `all` repositories or `selected` ones, " +
+    "An admin's call from Connect with GitHub alone. Each: its `id`, the `account` (org or person) and its `type`, whether it grants `all` repositories or `selected` ones, " +
     "and `manage`, GitHub's own page for it, where its repositories are changed.",
   effect: "read",
   input: z.object({}),

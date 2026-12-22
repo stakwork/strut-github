@@ -1,6 +1,6 @@
 package: stadeum/github
 version: 0.5.0
-description: GitHub integration for the Stadeum GitHub App. Run agents in your repos and open PRs.
+description: Connect with GitHub through the Stadeum GitHub App. Run agents in your repos and open PRs.
 requires:
   # Each person's own token. Connect GitHub (stadeum's connect seam) writes
   # it; Paste keeps one a person made; Disconnect deletes it. The steps read

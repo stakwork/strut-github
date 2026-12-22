@@ -57,7 +57,7 @@ export default defineStep({
     const c = asCtx(ctx);
     const path = apiPath(cfg.path, cfg.query);
     const token = await tokenOf(c);
-    if (!token) throw new Error("connect GitHub first, in the GitHub app: GitHub is read with your own account");
+    if (!token) throw new Error("connect GitHub first, in Connect with GitHub: GitHub is read with your own account");
     const res = await github(c, path, { token });
     if (res.status === 401) throw new Error("GitHub no longer accepts your token (it was revoked or it expired): disconnect, then connect again");
     if (res.status >= 400) throw new Error(`GitHub answered ${res.status} to GET ${path.split("?")[0]}: ${said(res, token)}`);

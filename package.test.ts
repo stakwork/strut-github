@@ -2,7 +2,7 @@
  * stadeum/github on a strut server, the way it runs on a box: installed from
  * this directory (`file:`) into a strut started in this process from a
  * checkout of stakwork/strut's main (`STRUT_DIR`, default `../strut`, with
- * its install), on a LadybugDB file. Then driven as the GitHub app's page
+ * its install), on a LadybugDB file. Then driven as Connect with GitHub's page
  * drives it: a member's call and an admin's, and an admin's call from
  * another package's app. What a person's token reaches is asked for as
  * strut asks for it, through strut's `git/repositories`, which picks this
@@ -37,7 +37,7 @@ const from = async <T>(path: string): Promise<T> => (await import(pathToFileURL(
 const HERE = resolve(".");
 const APP = "stadeum/github/github";
 const OTHER_APP = "acme/other/console";
-/** The GitHub app's steps. */
+/** Connect with GitHub's steps. */
 const STEPS = ["stadeum/github/me", "stadeum/github/paste", "stadeum/github/disconnect", "stadeum/github/installations", "stadeum/github/granted"];
 
 /** Another package, whose app an admin may open, granting this package's steps: it must see and change nothing. */
@@ -214,7 +214,7 @@ describe("stadeum/github on strut", { timeout: 300_000 }, () => {
   const logged: string[] = [];
   const consoleWas = { ...console };
 
-  /** A call from an app's page (the GitHub app's unless named), as its viewer: `admin` when strut says so. */
+  /** A call from an app's page (Connect with GitHub's unless named), as its viewer: `admin` when strut says so. */
   const page = (actor: string, admin: boolean, app = APP) => {
     const t = tools.buildAppTools({ apps: strut.apps, registry: strut.getRegistry(), services: strut.services, actor, admin, runStepDeps: { store, workspace: strut.workspace } });
     return async (type: string, config: Record<string, unknown> = {}): Promise<{ error?: string; result?: any }> => {
@@ -347,6 +347,7 @@ describe("stadeum/github on strut", { timeout: 300_000 }, () => {
     assert.ok(job.params.tools.includes("github/dispatch-workflow"), `the job agent may start a workflow: ${job.params.tools}`);
     assert.ok((job.params.approve ?? []).includes("github/dispatch-workflow"), "once the person accepts it on a card");
     const manifest = await strut.apps.manifestOf(APP);
+    assert.equal(manifest.manifest.title, "Connect with GitHub");
     assert.deepEqual([...manifest.manifest.grants.steps].sort(), [...STEPS].sort(), "no graph reads: it names no other package");
     assert.equal(manifest.manifest.admin, undefined, "everyone's app");
   });
@@ -382,8 +383,8 @@ describe("stadeum/github on strut", { timeout: 300_000 }, () => {
     await seam("root", T.root);
     const me = await ok(page("root", true)("stadeum/github/me"));
     assert.equal(me.login, "root-gh");
-    assert.equal(me.admin, true, "an admin's call from the GitHub app");
-    // An admin's call from another app is not the GitHub app's.
+    assert.equal(me.admin, true, "an admin's call from Connect with GitHub");
+    // An admin's call from another app is not Connect with GitHub's.
     assert.equal((await ok(page("root", true, OTHER_APP)("stadeum/github/me"))).admin, false);
   });
 
@@ -414,7 +415,7 @@ describe("stadeum/github on strut", { timeout: 300_000 }, () => {
     assert.ok(JSON.stringify(secrets).includes("GITHUB_TOKEN"));
   });
 
-  it("changes a person's token only from the GitHub app: not from another app, a workflow or a member's call elsewhere", async () => {
+  it("changes a person's token only from Connect with GitHub: not from another app, a workflow or a member's call elsewhere", async () => {
     // A workflow's config is kept with it: a made-up token no one has.
     const nobodys = `github_pat_${hex(30)}`;
     for (const [type, config] of [
@@ -422,12 +423,12 @@ describe("stadeum/github on strut", { timeout: 300_000 }, () => {
       ["stadeum/github/disconnect", {}],
     ] as const) {
       const elsewhere = await page("bea", false, OTHER_APP)(type, config);
-      assert.match(elsewhere.error ?? "", /is a person's own click in the GitHub app \(stadeum\/github\/github\), not from acme\/other\/console/, type);
+      assert.match(elsewhere.error ?? "", /is a person's own click in Connect with GitHub \(stadeum\/github\/github\), not from acme\/other\/console/, type);
       const admin = await page("root", true, OTHER_APP)(type, config);
-      assert.match(admin.error ?? "", /a person's own click in the GitHub app/, type);
+      assert.match(admin.error ?? "", /a person's own click in Connect with GitHub/, type);
       const run = await once(`no-app-${type.split("/").pop()}`, type, config, "bea");
       assert.equal(run.status, "error", type);
-      assert.match(JSON.stringify(run.error), /a person's own click in the GitHub app/, type);
+      assert.match(JSON.stringify(run.error), /a person's own click in Connect with GitHub/, type);
     }
     assert.equal(await hasOwn("bea"), true, "bea's token is still there");
     assert.equal(await hasOwn("dee"), false);
@@ -489,8 +490,8 @@ describe("stadeum/github on strut", { timeout: 300_000 }, () => {
       ["stadeum/github/installations", {}],
       ["stadeum/github/granted", { installation: 101 }],
     ] as const) {
-      assert.match((await page("ada", false)(type, config)).error ?? "", /only an admin sees the box's GitHub orgs, in the GitHub app/, type);
-      assert.match((await page("root", true, OTHER_APP)(type, config)).error ?? "", /the box's GitHub orgs are seen in the GitHub app \(stadeum\/github\/github\), not from acme\/other\/console/, type);
+      assert.match((await page("ada", false)(type, config)).error ?? "", /only an admin sees the box's GitHub orgs, in Connect with GitHub/, type);
+      assert.match((await page("root", true, OTHER_APP)(type, config)).error ?? "", /the box's GitHub orgs are seen in Connect with GitHub \(stadeum\/github\/github\), not from acme\/other\/console/, type);
       assert.equal((await once(`orgs-${type.split("/").pop()}`, type, config)).status, "error", "nor a workflow's");
     }
     assert.deepEqual(since(n), [], "GitHub not asked");
