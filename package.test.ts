@@ -500,7 +500,10 @@ describe("stadeum/github on strut", { timeout: 300_000 }, () => {
   it("tells an admin with a pasted token that GitHub shows the App's orgs only to a token the App gave", async () => {
     await ok(page("dee", true)("stadeum/github/paste", { token: T.dee }));
     const out = await page("dee", true)("stadeum/github/installations");
-    assert.match(out.error ?? "", /GitHub shows an App's orgs only to a token its App gave you, and yours is one you pasted: disconnect, then connect GitHub/);
+    assert.match(
+      out.error ?? "",
+      /You are connected with a personal access token, so GitHub hides the Stadeum GitHub App org list here\. Your token still works for cloning, pushing, and opening pull requests\. If you want to install the Stadeum GitHub App on an org or manage its repository access, disconnect and click Connect GitHub instead\./,
+    );
     // And with none, to connect first.
     await ok(page("dee", true)("stadeum/github/disconnect"));
     assert.match((await page("dee", true)("stadeum/github/installations")).error ?? "", /connect GitHub first/);

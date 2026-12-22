@@ -158,7 +158,9 @@ export default function App() {
       <Card className="gap-3 py-4">
         <CardHeader className="px-4">
           <CardTitle className="text-base">Your account</CardTitle>
-          <CardDescription>The box acts on GitHub as you only with your own account: your pushes, pull requests and private repositories.</CardDescription>
+          <CardDescription>
+            Connect your GitHub account so this server can clone repos, push code, open pull requests, and read check results as you. Your credentials stay private to your account.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 px-4">
           {me.isLoading && <p className="text-sm text-muted-foreground">Asking GitHub…</p>}
@@ -315,6 +317,15 @@ function Orgs({ install, busy }: { install?: string; busy: boolean }) {
             Add a GitHub org
           </Button>
         )}
+      </div>
+      <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+        <p>
+          The Stadeum GitHub App is a GitHub integration for this server. It lets teammates connect their GitHub accounts without creating personal access tokens. It also lets you control which
+          organizations and repositories this server can reach.
+        </p>
+        <p>
+          Admins can sign into GitHub from here to install the Stadeum GitHub App on an organization. You can also see which repositories it has access to and change that list on GitHub.
+        </p>
       </div>
       {orgs.isLoading && <p className="text-sm text-muted-foreground">Asking GitHub…</p>}
       {orgs.error && (
