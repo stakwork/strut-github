@@ -227,6 +227,11 @@ export async function revoke(ctx: Ctx, token: string): Promise<{ revoked: true }
 function refused(res: HttpResponse, token: string, what: string): Error {
   if (res.status === 401) return new Error("GitHub no longer accepts your token (it was revoked or it expired): disconnect, then connect again");
   if (res.status === 403 && kindOf(token) === "pasted") {
+    if (what === "an App's orgs") {
+      return new Error(
+        "You are connected with a personal access token, so GitHub hides the Stadeum GitHub App org list here. Your token still works for cloning, pushing, and opening pull requests. If you want to install the Stadeum GitHub App on an org or manage its repository access, disconnect and click Connect GitHub instead.",
+      );
+    }
     return new Error(`GitHub shows ${what} only to a token its App gave you, and yours is one you pasted: disconnect, then connect GitHub`);
   }
   return new Error(`GitHub did not show ${what}: ${said(res, token)}`);
